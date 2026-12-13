@@ -673,6 +673,10 @@ export const t = {
       title: '過往牌局',
       empty: '未有已結束嘅牌局。',
       notWritten: '未寫入飛行紀錄',
+      delete: '刪除',
+      deleteLabel: (date: string) => `刪除 ${date} 牌局`,
+      deleteConfirm: (date: string, written: boolean) =>
+        `確定刪除 ${date} 呢局？${written ? '已寫入飛行紀錄嗰筆會保留。' : ''}`,
     },
     settle: {
       title: '機艙結算',

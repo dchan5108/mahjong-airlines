@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { t } from '../../content/zh-HK';
 import { useFinishedGames, useLedgerGameIds } from '../../data/hooks';
+import { repo } from '../../data/repo';
 import { toHKDate } from '../../domain/dates';
 import { type Game, replay } from '../../domain/mahjong/game';
 import { formatMinor } from '../../domain/mahjong/money';
@@ -19,6 +20,17 @@ function HistoryRow({ game, written }: { game: Game; written: boolean }) {
       <div className="history-head">
         <strong>{date}</strong>
         <span className="muted">{rulesSummary(game.rules)}</span>
+        <button
+          type="button"
+          className="link history-delete"
+          aria-label={h.deleteLabel(date)}
+          onClick={() => {
+            if (window.confirm(h.deleteConfirm(date, written)))
+              void repo.deleteFinishedGame(game.id);
+          }}
+        >
+          {h.delete}
+        </button>
       </div>
       <p className="history-nets">
         {SEATS.map((p) => (
