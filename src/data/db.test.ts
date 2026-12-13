@@ -297,4 +297,16 @@ describe('writing a game to the flight log', () => {
       source: { currency: 'AUD', netMinor: 1600 },
     });
   });
+
+  it('deletes only finished games and keeps ledger records', async () => {
+    const db = openDb();
+    const repo = createRepo(db);
+    const id = await play(repo, hkRules);
+    await expect(repo.deleteFinishedGame(id)).rejects.toThrow();
+    await repo.finishGame(id);
+    await repo.writeGameToLedger(id, { me: 3, date: '2026-12-11' });
+    await repo.deleteFinishedGame(id);
+    expect(await db.games.get(id)).toBeUndefined();
+    expect(await db.records.count()).toBe(1);
+  });
 });

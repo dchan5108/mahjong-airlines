@@ -206,6 +206,15 @@ export function createRepo(db: AppDatabase = defaultDb) {
       });
     },
 
+    /** 刪除已結束牌局；已寫入飛行紀錄嗰筆保留（紀錄可以喺飛行紀錄另外刪）。 */
+    async deleteFinishedGame(gameId: string): Promise<void> {
+      await db.transaction('rw', db.games, async () => {
+        const game = await db.games.get(gameId);
+        if (game?.status !== 'finished') throw new Error('只可以刪除已結束嘅牌局');
+        await db.games.delete(gameId);
+      });
+    },
+
     async readBackupData(): Promise<BackupData> {
       return db.transaction('r', db.records, db.destinations, db.settings, db.games, async () => {
         const [records, destinations, settings, games] = await Promise.all([
