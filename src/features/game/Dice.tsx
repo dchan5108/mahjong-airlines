@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from '../../content/zh-HK';
+import { nextSeat } from '../../domain/mahjong/common';
 import { rollDice, seatFromDice } from '../../domain/mahjong/dice';
 import type { Seat } from '../../domain/mahjong/types';
 import { SheetHead } from './Sheet';
@@ -49,41 +50,34 @@ export function DiceFaces({ values }: { values: readonly number[] }) {
   );
 }
 
-/** 牌桌擲骰：由莊家數起，顯示開門位置及摸牌步驟；唔改任何狀態、唔儲存。 */
+/** 牌桌擲骰：由莊家數起，顯示摸牌位置及次序；唔改任何狀態、唔儲存。 */
 export function DiceSheet({
   dealer,
-  variant,
-  player,
+  playerName,
   onClose,
 }: {
   dealer: Seat;
-  variant: 'hk' | 'tw';
-  /** 座位 → 目前風位及玩家名稱。 */
-  player: (seat: Seat) => { wind: string; name: string };
+  /** 座位 → 目前坐喺度嘅玩家名稱。 */
+  playerName: (seat: Seat) => string;
   onClose: () => void;
 }) {
   const [values, setValues] = useState(() => rollDice());
   const sheet = useSheet(onClose);
   const total = values.reduce((a, b) => a + b, 0);
-  const seat = seatFromDice(total, dealer);
-  const { wind, name } = player(seat);
+  const name = playerName(seatFromDice(total, dealer));
+  // 摸牌次序：由莊家起。
+  const order = [0, 1, 2, 3]
+    .map((step) => playerName(nextSeat(dealer, step)))
+    .map((n, step) => (step === 0 ? d.dealerName(n) : n))
+    .join(' → ');
   return (
     <dialog ref={sheet.ref} className="sheet" aria-label={d.roll} onClose={sheet.onClose}>
       <div className="sheet-body dice-sheet">
         <SheetHead title={d.roll} onClose={sheet.close} />
         <DiceFaces values={values} />
-        <p className="dice-opens" aria-live="polite">
-          <strong>{d.opens(name)}</strong>
-          <span className="muted">{d.seat(wind, seat === dealer)}</span>
-        </p>
-        <div className="card dice-how">
-          <strong>{d.howTitle}</strong>
-          <ol>
-            <li>{d.howBreak(name, total)}</li>
-            {d.how[variant].map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
+        <div className="dice-how" aria-live="polite">
+          <strong>{d.howBreak(name, total)}</strong>
+          <span>{order}</span>
         </div>
         <button type="button" className="btn primary" onClick={() => setValues(rollDice())}>
           {d.again}
