@@ -35,6 +35,8 @@ export class AppDatabase extends Dexie {
     this.version(3).stores(STORES_V3);
     // v4：只新增索引；舊紀錄沒有 source，無需 upgrade。
     this.version(4).stores(STORES_V4);
+    // v5：games.rounds 可有「改規則」紀錄；索引及舊資料不變，無需 upgrade。
+    this.version(5).stores(STORES_V4);
     // 只在全新安裝時執行（不會加入任何目的地或紀錄）。
     this.on('populate', (tx) => {
       tx.table('settings').add({ key: 'app' } satisfies Settings);

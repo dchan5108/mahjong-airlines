@@ -7,6 +7,8 @@
  * - 換位只交換兩位玩家的座位，不改變玩家身份及累計輸贏。
  * - 莊家及風位跟座位，不跟玩家：換位後莊家位、圈風、局數不變；
  *   如換位涉及莊家位，新坐上莊家位的玩家由連莊 0 開始（連莊不會轉移）。
+ * - 中途改規則：一項 rules 紀錄（不算一局），由下一局起生效；不可轉香港／台灣或貨幣。
+ *   game.rules 永遠是開局時的規則。
  * - 詐糊：收付見 hk／tw；莊家及局數按 rules.falseWinDealer（見 config/mahjong/falseWin.ts）。
  */
 import type { MahjongCurrency } from '../../config/mahjong/currency';
@@ -33,7 +35,9 @@ export type RoundInput =
   /** 詐糊：seat = 詐糊者（座位）。 */
   | { kind: 'falseWin'; seat: Seat }
   /** 換位：交換兩個座位上的玩家；不算一局，收付為 0。 */
-  | { kind: 'swap'; a: Seat; b: Seat };
+  | { kind: 'swap'; a: Seat; b: Seat }
+  /** 改規則：下一局起用新規則；不算一局，收付為 0。 */
+  | { kind: 'rules'; rules: GameRules };
 
 export type Round = RoundInput & { deltas: Deltas };
 
@@ -67,6 +71,8 @@ export interface GameState {
   passes: number;
   /** 下一局的局數（由 1 起）。 */
   roundNo: number;
+  /** 中途改過規則才有；未有 = 開局規則。 */
+  changedRules?: GameRules;
 }
 
 export const initialGameState = (initialDealer: Seat): GameState => ({
@@ -84,13 +90,17 @@ export const seatOf = (state: GameState, player: PlayerIndex): Seat =>
 export const seatWind = (seat: Seat, dealer: Seat): number => (seat - dealer + 4) % 4;
 export const circleWind = (state: GameState): number => Math.floor(state.passes / 4) % 4;
 
-function outcomeOf(round: Exclude<RoundInput, { kind: 'swap' | 'falseWin' }>): RoundOutcome {
+function outcomeOf(
+  round: Exclude<RoundInput, { kind: 'swap' | 'falseWin' | 'rules' }>,
+): RoundOutcome {
   if (round.kind === 'draw') return { kind: 'draw' };
   if (round.kind === 'win') return { kind: 'win', winners: [round.winner] };
   return { kind: 'win', winners: round.winners.map((w) => w.seat) };
 }
 
-export function applyRound(rules: GameRules, state: GameState, round: Round): GameState {
+export function applyRound(initial: GameRules, state: GameState, round: Round): GameState {
+  if (round.kind === 'rules') return { ...state, changedRules: round.rules };
+  const rules = state.changedRules ?? initial;
   if (round.kind === 'swap') {
     const playerAt = [...state.playerAt] as GameState['playerAt'];
     [playerAt[round.a], playerAt[round.b]] = [playerAt[round.b], playerAt[round.a]];
@@ -128,6 +138,7 @@ function nextState(
 /** 計收付並進入下一局。 */
 function advance(state: GameState, deltas: Deltas, dealer: DealerState): GameState {
   return {
+    ...state,
     scores: addBySeat(state, deltas),
     playerAt: state.playerAt,
     dealer,
@@ -164,7 +175,7 @@ export function replaySteps(game: Pick<Game, 'rules' | 'initialDealer' | 'rounds
   return states;
 }
 
-/** 本場紀錄一行：該局之前的狀態，及按玩家（players 次序）計的本局收付；換位為 null。 */
+/** 本場紀錄一行：該局之前的狀態，及按玩家（players 次序）計的本局收付；換位及改規則為 null。 */
 export interface RoundLogRow {
   index: number;
   round: Round;
@@ -177,7 +188,7 @@ export function roundLog(game: Pick<Game, 'rules' | 'initialDealer' | 'rounds'>)
   const steps = replaySteps(game);
   return game.rounds.map((round, index) => {
     const before = steps[index] as GameState;
-    if (round.kind === 'swap') return { index, round, before, byPlayer: null };
+    if (!isPlayedRound(round)) return { index, round, before, byPlayer: null };
     const byPlayer = zeroDeltas();
     for (let seat = 0; seat < 4; seat++)
       byPlayer[before.playerAt[seat] as PlayerIndex] = round.deltas[seat] ?? 0;
@@ -185,14 +196,22 @@ export function roundLog(game: Pick<Game, 'rules' | 'initialDealer' | 'rounds'>)
   });
 }
 
-/** 已打局數（不計換位）。 */
+export const isPlayedRound = (round: Round): boolean =>
+  round.kind !== 'swap' && round.kind !== 'rules';
+
+/** 已打局數（不計換位及改規則）。 */
 export const playedRounds = (rounds: readonly Round[]): number =>
-  rounds.filter((r) => r.kind !== 'swap').length;
+  rounds.filter(isPlayedRound).length;
 
 export type ScoreResult = { ok: true; round: Round } | { ok: false; error: PayError };
 
 /** 按目前莊家狀態計算一局；結果一定加總為 0。 */
-export function scoreRound(rules: GameRules, state: GameState, input: RoundInput): ScoreResult {
+export function scoreRound(initial: GameRules, state: GameState, input: RoundInput): ScoreResult {
+  const rules = state.changedRules ?? initial;
+  if (input.kind === 'rules')
+    return input.rules.variant === initial.variant && input.rules.currency === initial.currency
+      ? { ok: true, round: { kind: 'rules', rules: input.rules, deltas: zeroDeltas() } }
+      : { ok: false, error: 'rulesMismatch' };
   const { dealer, streak } = state.dealer;
   if (input.kind === 'draw') return { ok: true, round: { kind: 'draw', deltas: zeroDeltas() } };
   if (input.kind === 'falseWin') {

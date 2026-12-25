@@ -331,6 +331,7 @@ export const t = {
       logDraw: '流局',
       logSwap: (a: string, b: string) => `換位：${a} ⇄ ${b}`,
       swap: '換位／改名',
+      logRules: (summary: string) => `改規則：${summary}`,
       logSelf: (name: string, points: number, unit: string) => `${name} 自摸 ${points} ${unit}`,
       logWin: (name: string, from: string, points: number, unit: string) =>
         `${name} 食 ${from} ${points} ${unit}`,
@@ -363,6 +364,7 @@ export const t = {
         invalidSeats: { hk: '請揀出銃者。', tw: '請揀放槍者。' },
         notInteger: '金額除唔盡，請檢查注碼。',
         multiWinNotAllowed: '呢個設定唔支援一炮多響。',
+        rulesMismatch: '唔可以喺牌局中途轉玩法或貨幣。',
       },
     },
     tiles: {

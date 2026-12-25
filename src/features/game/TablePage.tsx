@@ -15,6 +15,7 @@ import {
   circleWind,
   type Game,
   type GameState,
+  isPlayedRound,
   replay,
   replaySteps,
   seatOf,
@@ -97,7 +98,7 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
   const steps = replaySteps(game);
   const layout = tableLayout(game.me === undefined ? undefined : seatOf(state, game.me));
   // 上一局收付 = 目前累計 − 該局之前累計（之後的換位不影響分數）。
-  const lastIndex = game.rounds.findLastIndex((r) => r.kind !== 'swap');
+  const lastIndex = game.rounds.findLastIndex(isPlayedRound);
   const beforeLast = steps[lastIndex]?.scores ?? state.scores;
   const card = (seat: Seat) => {
     const player = state.playerAt[seat];

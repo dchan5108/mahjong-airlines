@@ -18,6 +18,7 @@ import {
   tableLayout,
   verifyRounds,
 } from './game';
+import { parseGame } from './validate';
 
 const hk: GameRules = {
   variant: 'hk',
@@ -300,5 +301,57 @@ describe('roundLog', () => {
       log.reduce((sum, row) => sum + (row.byPlayer?.[p] ?? 0), 0),
     );
     expect(total).toEqual(replay(game).scores);
+  });
+});
+
+describe('中途改規則', () => {
+  const doubled: GameRules = { ...hk, hk: { ...hk.hk, unitMinor: 200 } };
+  const selfDraw: RoundInput = { kind: 'win', winner: 1, selfDraw: true, points: 3 };
+
+  it('applies from the next round only and is not counted as a round', () => {
+    const before = play(hk, [selfDraw]);
+    const game = play(hk, [selfDraw, { kind: 'rules', rules: doubled }, selfDraw]);
+    expect(game.rounds[0]).toEqual(before.rounds[0]);
+    const first = before.rounds[0]?.deltas ?? [];
+    expect(game.rounds[2]?.deltas).toEqual(first.map((v) => v * 2));
+    expect(replay(game).roundNo).toBe(3);
+    expect(playedRounds(game.rounds)).toBe(2);
+    expect(roundLog(game)[1]?.byPlayer).toBeNull();
+    expect(verifyRounds(game)).toBe(true);
+  });
+
+  it('undo restores the previous rules', () => {
+    const game = play(hk, [selfDraw, { kind: 'rules', rules: doubled }]);
+    expect(replay(game).changedRules).toEqual(doubled);
+    expect(replay({ ...game, rounds: game.rounds.slice(0, -1) }).changedRules).toBeUndefined();
+  });
+
+  it('rejects switching variant or currency', () => {
+    const state = replay(play(hk, []));
+    for (const rules of [tw, { ...hk, currency: 'TWD' } as GameRules])
+      expect(scoreRound(hk, state, { kind: 'rules', rules })).toEqual({
+        ok: false,
+        error: 'rulesMismatch',
+      });
+  });
+
+  it('survives backup validation', () => {
+    const rounds = play(hk, [selfDraw, { kind: 'rules', rules: doubled }, selfDraw]).rounds;
+    const game: Game = {
+      id: 'g',
+      status: 'active',
+      rules: hk,
+      players: ['甲', '乙', '丙', '丁'],
+      initialDealer: 0,
+      rounds,
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const parsed = parseGame(JSON.parse(JSON.stringify(game)));
+    expect(parsed?.rounds).toMatchObject([
+      rounds[0],
+      { kind: 'rules', rules: { hk: { unitMinor: 200 } } },
+      rounds[2],
+    ]);
   });
 });
