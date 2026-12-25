@@ -240,6 +240,17 @@ describe('games', () => {
     expect((await db.games.get(second))?.status).toBe('active');
   });
 
+  it('prefills the next game with the rules in effect, including after undo', async () => {
+    const db = openDb();
+    const repo = createRepo(db);
+    const id = await repo.createGame(newGame);
+    const next: GameRules = { ...hkRules, hk: { ...hkRules.hk, unitMinor: 999 } };
+    await repo.addRound(id, { kind: 'rules', rules: next });
+    expect((await db.settings.get('app'))?.lastGame?.rules).toEqual(next);
+    await repo.undoLastRound(id);
+    expect((await db.settings.get('app'))?.lastGame?.rules).toEqual(hkRules);
+  });
+
   it('includes games in backup and restore', async () => {
     const source = createRepo(openDb());
     const id = await source.createGame(newGame);

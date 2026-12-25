@@ -22,15 +22,18 @@ export function RulesSheet({
 }) {
   const [initial] = useState(() => draftFromRules(rules));
   const [draft, setDraft] = useState(initial);
+  const [saving, setSaving] = useState(false);
   const sheet = useSheet(onClose);
   const next = draftToRules(draft);
   // 冇改動就唔記錄。
   const changed = JSON.stringify(next) !== JSON.stringify(draftToRules(initial));
 
   const apply = async () => {
-    if (!next) return;
+    if (!next || saving) return;
+    setSaving(true);
     const saved = await repo.addRound(game.id, { kind: 'rules', rules: next });
     if (saved.ok) sheet.close();
+    else setSaving(false);
   };
 
   return (
@@ -46,7 +49,12 @@ export function RulesSheet({
           showCurrency={false}
         />
         {!next && <p className="error">{t.game.rulesInvalid}</p>}
-        <button type="button" className="btn primary" disabled={!next || !changed} onClick={apply}>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!next || !changed || saving}
+          onClick={apply}
+        >
           {rc.apply}
         </button>
       </div>

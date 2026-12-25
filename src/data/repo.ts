@@ -1,6 +1,7 @@
 import type { BackupData } from '../domain/backup';
 import { isBalanced } from '../domain/mahjong/common';
 import {
+  activeRules,
   type Game,
   type GameRules,
   type Players,
@@ -46,6 +47,14 @@ export function createRepo(db: AppDatabase = defaultDb) {
     const game = await db.games.get(id);
     if (game?.status !== 'active') throw new Error('牌局已結束或不存在');
     return game;
+  }
+
+  /** 中途改規則（或撤銷改規則）後，下次開局預填跟目前生效嘅規則。須喺包含 settings 嘅 transaction 內。 */
+  async function rememberRules(game: Game): Promise<void> {
+    const current = await db.settings.get(SETTINGS_KEY);
+    if (!current?.lastGame) return;
+    const rules = activeRules(game.rules, replay(game));
+    await db.settings.put({ ...current, lastGame: { ...current.lastGame, rules } });
   }
 
   return {
@@ -135,21 +144,25 @@ export function createRepo(db: AppDatabase = defaultDb) {
 
     /** 記錄一局：在 transaction 內按最新狀態重新計算，確保加總為 0；每局即時儲存。 */
     async addRound(gameId: string, input: RoundInput, now = Date.now()): Promise<ScoreResult> {
-      return db.transaction('rw', db.games, async () => {
+      return db.transaction('rw', db.games, db.settings, async () => {
         const game = await requireActiveGame(gameId);
         const result = scoreRound(game.rules, replay(game), input);
         if (!result.ok) return result;
         if (!isBalanced(result.round.deltas)) throw new Error('本局加總不為 0');
-        await db.games.put({ ...game, rounds: [...game.rounds, result.round], updatedAt: now });
+        const next = { ...game, rounds: [...game.rounds, result.round], updatedAt: now };
+        await db.games.put(next);
+        if (result.round.kind === 'rules') await rememberRules(next);
         return result;
       });
     },
 
     async undoLastRound(gameId: string, now = Date.now()): Promise<void> {
-      await db.transaction('rw', db.games, async () => {
+      await db.transaction('rw', db.games, db.settings, async () => {
         const game = await requireActiveGame(gameId);
         if (!game.rounds.length) return;
-        await db.games.put({ ...game, rounds: game.rounds.slice(0, -1), updatedAt: now });
+        const next = { ...game, rounds: game.rounds.slice(0, -1), updatedAt: now };
+        await db.games.put(next);
+        if (game.rounds.at(-1)?.kind === 'rules') await rememberRules(next);
       });
     },
 
