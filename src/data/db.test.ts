@@ -43,7 +43,7 @@ describe('database', () => {
     v2.close();
 
     const v3 = openDb(name);
-    expect(v3.verno).toBe(4);
+    expect(v3.verno).toBe(5);
     expect(await v3.records.count()).toBe(1);
     expect(await v3.settings.get('app')).toMatchObject({ nickname: '阿明', onboardedAt: 1 });
     expect(await v3.games.count()).toBe(0);
@@ -61,10 +61,27 @@ describe('database', () => {
     v3.close();
 
     const v4 = openDb(name);
-    expect(v4.verno).toBe(4);
+    expect(v4.verno).toBe(5);
     expect(await v4.records.count()).toBe(1);
     expect(await v4.games.get('g-old')).toMatchObject({ status: 'finished' });
     expect(await v4.records.where('source.gameId').equals('g-old').count()).toBe(0);
+  });
+
+  it('migrates v4 to v5: keeps games unchanged', async () => {
+    const name = `migrate-v5-${++counter}`;
+    const v4 = new Dexie(name);
+    const stores = { records: 'id, date', destinations: 'id', settings: 'key' };
+    v4.version(1).stores(stores);
+    v4.version(2).stores(stores);
+    v4.version(3).stores({ ...stores, games: 'id, status' });
+    v4.version(4).stores({ ...stores, records: 'id, date, source.gameId', games: 'id, status' });
+    const old = { id: 'g-old', status: 'active', rounds: [{ kind: 'draw', deltas: [0, 0, 0, 0] }] };
+    await v4.table('games').add(old);
+    v4.close();
+
+    const v5 = openDb(name);
+    expect(await v5.games.get('g-old')).toEqual(old);
+    expect(v5.verno).toBe(5);
   });
 
   it('migrates v1 data to v2 without loss and skips onboarding for existing users', async () => {
@@ -79,7 +96,7 @@ describe('database', () => {
     v1.close();
 
     const v2 = openDb(name);
-    expect(v2.verno).toBe(4);
+    expect(v2.verno).toBe(5);
     expect(await v2.records.count()).toBe(1);
     expect(await v2.destinations.get('seed-tokyo')).toMatchObject({ budgetCents: 800000 });
     const settings = await v2.settings.get('app');
@@ -228,7 +245,7 @@ describe('games', () => {
     const id = await source.createGame(newGame);
     await source.addRound(id, { kind: 'win', winner: 0, selfDraw: true, points: 4 });
     const file = JSON.parse(JSON.stringify(createBackup(await source.readBackupData())));
-    expect(file.formatVersion).toBe(2);
+    expect(file.formatVersion).toBe(3);
     const parsed = parseBackup(file);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;

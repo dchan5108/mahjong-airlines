@@ -233,6 +233,11 @@ export const t = {
     title: '牌局',
     back: '返回牌局',
     quick: '快速計數',
+    rulesChange: {
+      title: '改規則',
+      note: '下一鋪起生效，之前嘅分數不變；玩法同貨幣唔可以改。',
+      apply: '套用',
+    },
     rulesEdit: '更改',
     newGame: {
       title: '開新牌局？',
@@ -292,7 +297,14 @@ export const t = {
       again: '再擲',
       total: (n: number) => `合共 ${n} 點`,
       dealerResult: (name: string) => `由東位數起 → ${name} 做莊`,
-      breakFrom: (wind: string, name: string) => `由莊家數起 → ${wind}位（${name}）`,
+      opens: (name: string) => `${name} 開門`,
+      seat: (wind: string, dealer: boolean) => `${wind}位${dealer ? '（莊家）' : ''}`,
+      howTitle: '點樣摸牌',
+      howBreak: (name: string, n: number) => `${name} 面前，右邊數第 ${n} 墩開門`,
+      how: {
+        hk: ['莊→南→西→北，每次 4 隻，攞 3 輪', '莊跳牌 2 隻，閒家 1 隻（莊 14、閒 13）'],
+        tw: ['莊→南→西→北，每次 4 隻，攞 4 輪', '莊再攞 1 隻（莊 17、閒 16）'],
+      },
       dice: (faces: string) => `骰：${faces}`,
     },
     setup: {
@@ -331,6 +343,7 @@ export const t = {
       logDraw: '流局',
       logSwap: (a: string, b: string) => `換位：${a} ⇄ ${b}`,
       swap: '換位／改名',
+      logRules: (summary: string) => `改規則：${summary}`,
       logSelf: (name: string, points: number, unit: string) => `${name} 自摸 ${points} ${unit}`,
       logWin: (name: string, from: string, points: number, unit: string) =>
         `${name} 食 ${from} ${points} ${unit}`,
@@ -363,6 +376,7 @@ export const t = {
         invalidSeats: { hk: '請揀出銃者。', tw: '請揀放槍者。' },
         notInteger: '金額除唔盡，請檢查注碼。',
         multiWinNotAllowed: '呢個設定唔支援一炮多響。',
+        rulesMismatch: '唔可以喺牌局中途轉玩法或貨幣。',
       },
     },
     tiles: {

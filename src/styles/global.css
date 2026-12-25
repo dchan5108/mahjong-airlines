@@ -913,6 +913,18 @@ select {
   text-overflow: ellipsis;
 }
 
+.table-rules {
+  display: grid;
+  align-items: center;
+  justify-self: start;
+  max-width: 100%;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 .table-chip {
   min-height: var(--touch-min);
   display: inline-flex;
@@ -1079,6 +1091,22 @@ select {
   box-shadow: 0 2px 0 var(--tile-back);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .die {
+    animation: die-tumble 0.6s ease-out;
+  }
+}
+
+@keyframes die-tumble {
+  from {
+    transform: translateY(-0.75rem) rotate(-360deg);
+  }
+
+  70% {
+    transform: translateY(0.15rem) rotate(10deg);
+  }
+}
+
 .pip {
   width: 0.4rem;
   height: 0.4rem;
@@ -1087,6 +1115,43 @@ select {
 
 .pip.on {
   background: var(--text-primary);
+}
+
+/* 牌桌擲骰 sheet：骰置中放大，開門嘅玩家做主角 */
+.dice-sheet .dice-result {
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dice-sheet .die {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.dice-sheet .pip {
+  width: 0.55rem;
+  height: 0.55rem;
+}
+
+.dice-opens {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.dice-opens strong {
+  font-size: 1.75rem;
+}
+
+.dice-how {
+  padding: var(--space-3);
+}
+
+.dice-how ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding-left: 1.25rem;
 }
 
 .felt-round {

@@ -107,6 +107,10 @@ function parseRound(v: unknown): Round | null {
     if (!isSeat(v.seat)) return null;
     return { kind: 'falseWin', seat: v.seat, deltas: [...deltas] };
   }
+  if (v.kind === 'rules') {
+    const rules = parseRules(v.rules);
+    return rules && { kind: 'rules', rules, deltas: [...deltas] };
+  }
   if (v.kind === 'swap') {
     if (!isSeat(v.a) || !isSeat(v.b)) return null;
     return { kind: 'swap', a: v.a, b: v.b, deltas: [...deltas] };

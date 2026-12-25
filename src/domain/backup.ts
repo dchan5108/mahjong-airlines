@@ -17,9 +17,9 @@ import type { Destination, MahjongRecord, RecordSource, ResultType } from './typ
  * 只有備份 JSON 結構本身改變時才遞增，並須保留舊版本的讀取支援。
  * 新增「選填」欄位（例如 nickname、紀錄的 source）不需遞增：舊備份仍可還原。
  */
-export const BACKUP_FORMAT_VERSION = 2;
-/** v1：沒有牌局（仍可還原）；v2：加入 games。 */
-const SUPPORTED_VERSIONS: readonly unknown[] = [1, 2];
+export const BACKUP_FORMAT_VERSION = 3;
+/** v1：沒有牌局（仍可還原）；v2：加入 games；v3：牌局可中途改規則。 */
+const SUPPORTED_VERSIONS: readonly unknown[] = [1, 2, 3];
 
 export interface BackupData {
   records: MahjongRecord[];
@@ -29,9 +29,9 @@ export interface BackupData {
   nickname?: string;
 }
 
-export interface BackupFileV2 {
+export interface BackupFileV3 {
   app: typeof APP_ID;
-  formatVersion: 2;
+  formatVersion: 3;
   exportedAt: string;
   records: MahjongRecord[];
   destinations: Destination[];
@@ -40,7 +40,7 @@ export interface BackupFileV2 {
 }
 
 /** 明確逐欄輸出，避免內部 DB 欄位意外洩漏或改變備份格式。 */
-export function createBackup(data: BackupData, now: Date = new Date()): BackupFileV2 {
+export function createBackup(data: BackupData, now: Date = new Date()): BackupFileV3 {
   return {
     app: APP_ID,
     formatVersion: BACKUP_FORMAT_VERSION,

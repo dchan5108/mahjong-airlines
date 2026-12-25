@@ -8,6 +8,7 @@ export type Deltas = [number, number, number, number];
 export type PayError =
   | 'belowMinFan' // 未達起糊
   | 'invalidSeats' // 出銃者缺少／等於食糊者，或食糊者重複
+  | 'rulesMismatch' // 中途改規則不可轉玩法或貨幣
   | 'multiWinNotAllowed' // 半銃制或未開啟一炮多響
   | 'notInteger'; // 金額不能以整數最小單位表示
 

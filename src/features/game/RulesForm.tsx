@@ -32,12 +32,15 @@ export function RulesForm({
   onChange,
   gameOptions = false,
   showVariant = true,
+  showCurrency = true,
 }: {
   draft: RulesDraft;
   onChange: (draft: RulesDraft) => void;
   gameOptions?: boolean;
   /** RulesPanel 已有玩法分頁時隱藏。 */
   showVariant?: boolean;
+  /** 牌局中途改規則時不可改貨幣。 */
+  showCurrency?: boolean;
 }) {
   const set =
     <K extends keyof RulesDraft>(key: K) =>
@@ -49,12 +52,14 @@ export function RulesForm({
   return (
     <div className="game-settings">
       {showVariant && <VariantTabs draft={draft} onChange={onChange} />}
-      <Segmented
-        label={g.currency}
-        value={draft.currency}
-        options={MAHJONG_CURRENCIES.map((c) => ({ value: c, label: c }))}
-        onChange={set('currency')}
-      />
+      {showCurrency && (
+        <Segmented
+          label={g.currency}
+          value={draft.currency}
+          options={MAHJONG_CURRENCIES.map((c) => ({ value: c, label: c }))}
+          onChange={set('currency')}
+        />
+      )}
       {draft.variant === 'hk' ? (
         <>
           <fieldset className="chips game-fieldset">

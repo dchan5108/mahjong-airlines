@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FALSE_WIN_DEALER_DEFAULT } from '../../config/mahjong/falseWin';
 import { t } from '../../content/zh-HK';
 import { repo } from '../../data/repo';
-import { type Game, type GameState, scoreRound } from '../../domain/mahjong/game';
+import { activeRules, type Game, type GameState, scoreRound } from '../../domain/mahjong/game';
 import { SEATS, type Seat } from '../../domain/mahjong/types';
 import { DeltaPreview, SheetHead } from './Sheet';
 import { useSheet } from './useSheet';
@@ -20,7 +20,7 @@ export function FalseWinSheet({
   state: GameState;
   onClose: () => void;
 }) {
-  const { rules } = game;
+  const rules = activeRules(game.rules, state);
   const variant = rules.variant;
   const name = (seat: Seat) => game.players[state.playerAt[seat]];
   const [seat, setSeat] = useState<Seat | null>(null);

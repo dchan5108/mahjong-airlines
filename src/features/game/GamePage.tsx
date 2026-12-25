@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { t } from '../../content/zh-HK';
 import { useActiveGame, useSettings } from '../../data/hooks';
 import { repo } from '../../data/repo';
-import { type Game, type Players, replay, seatOf } from '../../domain/mahjong/game';
+import { activeRules, type Game, type Players, replay, seatOf } from '../../domain/mahjong/game';
 import { SEATS } from '../../domain/mahjong/types';
 import type { KeepChoice } from './NewGameSheet';
 import { NewGame, type NewGamePrefill } from './SetupPage';
@@ -22,7 +22,7 @@ export function GamePage() {
     const players = SEATS.map((seat) => game.players[state.playerAt[seat]]) as Players;
     const me = game.me === undefined ? undefined : seatOf(state, game.me);
     const kept: NewGamePrefill = {
-      ...(keep.rules ? { rules: game.rules } : {}),
+      ...(keep.rules ? { rules: activeRules(game.rules, state) } : {}),
       ...(keep.players ? { players, ...(me !== undefined ? { me } : {}) } : {}),
     };
     // 每次都彈出開局視窗，確認名稱先開局。

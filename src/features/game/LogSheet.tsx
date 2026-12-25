@@ -2,9 +2,11 @@ import { Fragment, useState } from 'react';
 import { SEAT_ANIMALS } from '../../config/mahjong/seats';
 import { t } from '../../content/zh-HK';
 import {
+  activeRules,
   circleWind,
   type Game,
   type GameState,
+  isPlayedRound,
   type Round,
   type RoundLogRow,
   roundLog,
@@ -29,6 +31,7 @@ function roundText(round: Round, game: Game, before: GameState): string {
   const unit = g.unit;
   if (round.kind === 'draw') return tb.logDraw;
   if (round.kind === 'swap') return tb.logSwap(name(round.a), name(round.b));
+  if (round.kind === 'rules') return tb.logRules(rulesSummary(round.rules));
   if (round.kind === 'falseWin')
     return g.falseWin.log(name(round.seat), g.falseWin.name[game.rules.variant]);
   if (round.kind === 'multiWin')
@@ -76,7 +79,7 @@ export function LogSheet({
     <dialog ref={sheet.ref} className="sheet" aria-label={tb.log} onClose={sheet.onClose}>
       <div className="sheet-body game-ui">
         <SheetHead title={tb.log} onClose={sheet.close} />
-        <p className="muted game-detail">{rulesSummary(game.rules)}</p>
+        <p className="muted game-detail">{rulesSummary(activeRules(game.rules, state))}</p>
         <div className="log-controls">
           <Segmented
             label={tb.logView.label}
@@ -106,7 +109,7 @@ export function LogSheet({
             {(order === 'newest' ? [...rows].reverse() : rows).map((row) => (
               <li key={row.index} className="game-log-row">
                 <span>
-                  {row.round.kind === 'swap' ? '' : `${tb.round(row.before.roundNo)} `}
+                  {!isPlayedRound(row.round) ? '' : `${tb.round(row.before.roundNo)} `}
                   {roundText(row.round, game, row.before)}
                 </span>
               </li>
