@@ -3,7 +3,7 @@ import { t } from '../../content/zh-HK';
 import { useFinishedGames, useLedgerGameIds } from '../../data/hooks';
 import { repo } from '../../data/repo';
 import { toHKDate } from '../../domain/dates';
-import { type Game, replay } from '../../domain/mahjong/game';
+import { activeRules, type Game, replay } from '../../domain/mahjong/game';
 import { formatMinor } from '../../domain/mahjong/money';
 import { SEATS } from '../../domain/mahjong/types';
 import { LedgerForm } from './LedgerForm';
@@ -19,7 +19,7 @@ function HistoryRow({ game, written }: { game: Game; written: boolean }) {
     <li className="history-row">
       <div className="history-head">
         <strong>{date}</strong>
-        <span className="muted">{rulesSummary(game.rules)}</span>
+        <span className="muted">{rulesSummary(activeRules(game.rules, replay(game)))}</span>
         <button
           type="button"
           className="link history-delete"

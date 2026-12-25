@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { SEAT_ANIMALS } from '../../config/mahjong/seats';
 import { t } from '../../content/zh-HK';
 import {
+  activeRules,
   circleWind,
   type Game,
   type GameState,
@@ -78,7 +79,7 @@ export function LogSheet({
     <dialog ref={sheet.ref} className="sheet" aria-label={tb.log} onClose={sheet.onClose}>
       <div className="sheet-body game-ui">
         <SheetHead title={tb.log} onClose={sheet.close} />
-        <p className="muted game-detail">{rulesSummary(game.rules)}</p>
+        <p className="muted game-detail">{rulesSummary(activeRules(game.rules, state))}</p>
         <div className="log-controls">
           <Segmented
             label={tb.logView.label}

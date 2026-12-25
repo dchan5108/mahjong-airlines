@@ -75,6 +75,10 @@ export interface GameState {
   changedRules?: GameRules;
 }
 
+/** 目前生效的規則（中途改過就用最後一次）。 */
+export const activeRules = (initial: GameRules, state: GameState): GameRules =>
+  state.changedRules ?? initial;
+
 export const initialGameState = (initialDealer: Seat): GameState => ({
   scores: zeroDeltas(),
   playerAt: [0, 1, 2, 3],
@@ -100,7 +104,7 @@ function outcomeOf(
 
 export function applyRound(initial: GameRules, state: GameState, round: Round): GameState {
   if (round.kind === 'rules') return { ...state, changedRules: round.rules };
-  const rules = state.changedRules ?? initial;
+  const rules = activeRules(initial, state);
   if (round.kind === 'swap') {
     const playerAt = [...state.playerAt] as GameState['playerAt'];
     [playerAt[round.a], playerAt[round.b]] = [playerAt[round.b], playerAt[round.a]];
@@ -207,7 +211,7 @@ export type ScoreResult = { ok: true; round: Round } | { ok: false; error: PayEr
 
 /** 按目前莊家狀態計算一局；結果一定加總為 0。 */
 export function scoreRound(initial: GameRules, state: GameState, input: RoundInput): ScoreResult {
-  const rules = state.changedRules ?? initial;
+  const rules = activeRules(initial, state);
   if (input.kind === 'rules')
     return input.rules.variant === initial.variant && input.rules.currency === initial.currency
       ? { ok: true, round: { kind: 'rules', rules: input.rules, deltas: zeroDeltas() } }

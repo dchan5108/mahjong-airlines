@@ -913,6 +913,18 @@ select {
   text-overflow: ellipsis;
 }
 
+.table-rules {
+  display: grid;
+  align-items: center;
+  justify-self: start;
+  max-width: 100%;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 .table-chip {
   min-height: var(--touch-min);
   display: inline-flex;

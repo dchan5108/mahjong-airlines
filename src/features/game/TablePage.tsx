@@ -12,6 +12,7 @@ import { SEAT_ANIMALS } from '../../config/mahjong/seats';
 import { t } from '../../content/zh-HK';
 import { repo } from '../../data/repo';
 import {
+  activeRules,
   circleWind,
   type Game,
   type GameState,
@@ -30,6 +31,7 @@ import { FalseWinSheet } from './FalseWinSheet';
 import { ToolButton, useGameTools } from './GameTools';
 import { LogSheet } from './LogSheet';
 import { type KeepChoice, NewGameSheet } from './NewGameSheet';
+import { RulesSheet } from './RulesSheet';
 import { draftFromRules } from './rulesDraft';
 import { SwapSheet } from './SwapSheet';
 import { rulesSummary, windName } from './summary';
@@ -87,14 +89,16 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
   const [newGame, setNewGame] = useState(false);
   const [falseWin, setFalseWin] = useState(false);
   const [dice, setDice] = useState(false);
-  const tools = useGameTools(draftFromRules(game.rules));
+  const [editRules, setEditRules] = useState(false);
+  const state = replay(game);
+  const rules = activeRules(game.rules, state);
+  const tools = useGameTools(draftFromRules(rules));
   /** 頂列「⋯」選單（popover，撳外面自動收埋）。 */
   const menuRef = useRef<HTMLDivElement>(null);
   const fromMenu = (action: () => void) => () => {
     menuRef.current?.hidePopover?.();
     action();
   };
-  const state = replay(game);
   const steps = replaySteps(game);
   const layout = tableLayout(game.me === undefined ? undefined : seatOf(state, game.me));
   // 上一局收付 = 目前累計 − 該局之前累計（之後的換位不影響分數）。
@@ -118,7 +122,14 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
       <header className="table-bar">
         <div className="table-heading">
           <h1 className="table-title">{g.title}</h1>
-          <span className="table-pill">{rulesSummary(game.rules)}</span>
+          <button
+            type="button"
+            className="table-rules"
+            title={g.rulesChange.title}
+            onClick={() => setEditRules(true)}
+          >
+            <span className="table-pill">{rulesSummary(rules)}</span>
+          </button>
         </div>
         <button
           type="button"
@@ -196,6 +207,7 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
       {showLog && <LogSheet game={game} state={state} onClose={() => setShowLog(false)} />}
       {newGame && <NewGameSheet onConfirm={onNewGame} onClose={() => setNewGame(false)} />}
       {tools.sheet}
+      {editRules && <RulesSheet game={game} rules={rules} onClose={() => setEditRules(false)} />}
       {falseWin && <FalseWinSheet game={game} state={state} onClose={() => setFalseWin(false)} />}
       {dice && (
         <DiceSheet

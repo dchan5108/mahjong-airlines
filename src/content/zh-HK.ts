@@ -233,6 +233,11 @@ export const t = {
     title: '牌局',
     back: '返回牌局',
     quick: '快速計數',
+    rulesChange: {
+      title: '改規則',
+      note: '下一鋪起生效，之前嘅分數不變；玩法同貨幣唔可以改。',
+      apply: '套用',
+    },
     rulesEdit: '更改',
     newGame: {
       title: '開新牌局？',

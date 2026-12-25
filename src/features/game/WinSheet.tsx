@@ -5,6 +5,7 @@ import { TW_MAX_FAN } from '../../config/mahjong/tw';
 import { t } from '../../content/zh-HK';
 import { repo } from '../../data/repo';
 import {
+  activeRules,
   type Game,
   type GameState,
   type RoundInput,
@@ -35,7 +36,7 @@ export function WinSheet({
   winner: Seat;
   onClose: () => void;
 }) {
-  const { rules } = game;
+  const rules = activeRules(game.rules, state);
   /** 座位 → 目前坐喺度嘅玩家名稱。 */
   const name = (seat: Seat) => game.players[state.playerAt[seat]];
   const variant = rules.variant;
