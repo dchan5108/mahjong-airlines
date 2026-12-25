@@ -76,7 +76,8 @@ function SeatCard({
         {game.me === player && <span className="seat-me">{g.setup.me}</span>}
       </span>
       <strong className={score > 0 ? 'win' : score < 0 ? 'loss' : undefined}>{fmt(score)}</strong>
-      <span className="seat-delta">{fmt(delta)}</span>
+      {/* 冇輸贏就留空位，避免牌卡跳動 */}
+      <span className="seat-delta">{delta !== 0 && tb.lastDelta(fmt(delta))}</span>
       <span className="seat-action">{tb.winAction[game.rules.variant]}</span>
     </button>
   );
@@ -129,6 +130,7 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
             onClick={() => setEditRules(true)}
           >
             <span className="table-pill">{rulesSummary(rules)}</span>
+            <span className="table-rules-edit">{g.rulesChange.edit}</span>
           </button>
         </div>
         <button
@@ -168,10 +170,10 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
           <strong>
             {g.circle(windName(circleWind(state)))}{' '}
             <span className="felt-round">{tb.round(state.roundNo)}</span>
+            {state.dealer.streak > 0 && (
+              <span className="felt-streak"> · {tb.streak(state.dealer.streak)}</span>
+            )}
           </strong>
-          {state.dealer.streak > 0 && (
-            <span className="table-pill">{tb.streak(state.dealer.streak)}</span>
-          )}
           <div className="felt-actions">
             <button
               type="button"

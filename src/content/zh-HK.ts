@@ -235,6 +235,7 @@ export const t = {
     quick: '快速計數',
     rulesChange: {
       title: '改規則',
+      edit: '改',
       note: '下一鋪起生效，之前嘅分數不變；玩法同貨幣唔可以改。',
       apply: '套用',
     },
@@ -315,7 +316,8 @@ export const t = {
     },
     board: {
       round: (n: number) => `第 ${n} 局`,
-      streak: (n: number) => `連莊 ${n}`,
+      streak: (n: number) => `連 ${n}`,
+      lastDelta: (amount: string) => `上局 ${amount}`,
       dealerTag: '莊',
       winAction: { hk: '＋ 食糊', tw: '＋ 胡牌' },
       draw: '流局',
