@@ -1117,7 +1117,7 @@ select {
   background: var(--text-primary);
 }
 
-/* 牌桌擲骰 sheet：骰置中放大，開門嘅玩家做主角 */
+/* 牌桌擲骰 sheet：骰置中放大，下面係摸牌位置及次序 */
 .dice-sheet .dice-result {
   flex-direction: column;
   gap: var(--space-2);
@@ -1133,25 +1133,12 @@ select {
   height: 0.55rem;
 }
 
-.dice-opens {
+.dice-how {
   display: grid;
   justify-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
   text-align: center;
-}
-
-.dice-opens strong {
-  font-size: 1.75rem;
-}
-
-.dice-how {
-  padding: var(--space-3);
-}
-
-.dice-how ol {
-  display: grid;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 0;
-  padding-left: 1.25rem;
 }
 
 .felt-round {

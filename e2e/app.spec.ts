@@ -295,7 +295,7 @@ test('擲骰定莊、牌桌擲骰、香港詐糊（賠三家爆棚）及撤銷',
   // 牌桌擲骰：由莊家數起，只顯示結果
   await page.getByRole('button', { name: '擲骰' }).click();
   const dice = page.getByRole('dialog', { name: '擲骰' });
-  await expect(dice).toContainText('開門');
+  await expect(dice).toContainText('墩摸牌');
   await dice.getByRole('button', { name: '關閉' }).click();
 
   // 詐糊：五一、半辣上、10 番爆棚 → C 賠每家 HK$128
