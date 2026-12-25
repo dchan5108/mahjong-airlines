@@ -297,7 +297,14 @@ export const t = {
       again: '再擲',
       total: (n: number) => `合共 ${n} 點`,
       dealerResult: (name: string) => `由東位數起 → ${name} 做莊`,
-      breakFrom: (wind: string, name: string) => `由莊家數起 → ${wind}位（${name}）`,
+      opens: (name: string) => `${name} 開門`,
+      seat: (wind: string, dealer: boolean) => `${wind}位${dealer ? '（莊家）' : ''}`,
+      howTitle: '點樣摸牌',
+      howBreak: (name: string, n: number) => `${name} 面前，右邊數第 ${n} 墩開門`,
+      how: {
+        hk: ['莊→南→西→北，每次 4 隻，攞 3 輪', '莊跳牌 2 隻，閒家 1 隻（莊 14、閒 13）'],
+        tw: ['莊→南→西→北，每次 4 隻，攞 4 輪', '莊再攞 1 隻（莊 17、閒 16）'],
+      },
       dice: (faces: string) => `骰：${faces}`,
     },
     setup: {

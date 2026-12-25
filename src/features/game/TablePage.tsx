@@ -212,12 +212,11 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
       {dice && (
         <DiceSheet
           dealer={state.dealer.dealer}
-          label={(seat) =>
-            g.dice.breakFrom(
-              windName(seatWind(seat, state.dealer.dealer)),
-              game.players[state.playerAt[seat]],
-            )
-          }
+          variant={rules.variant}
+          player={(seat) => ({
+            wind: windName(seatWind(seat, state.dealer.dealer)),
+            name: game.players[state.playerAt[seat]],
+          })}
           onClose={() => setDice(false)}
         />
       )}

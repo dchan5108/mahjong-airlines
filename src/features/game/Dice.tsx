@@ -49,27 +49,43 @@ export function DiceFaces({ values }: { values: readonly number[] }) {
   );
 }
 
-/** 牌桌擲骰：由莊家數起，只顯示結果，唔改任何狀態、唔儲存。 */
+/** 牌桌擲骰：由莊家數起，顯示開門位置及摸牌步驟；唔改任何狀態、唔儲存。 */
 export function DiceSheet({
   dealer,
-  label,
+  variant,
+  player,
   onClose,
 }: {
   dealer: Seat;
-  /** 座位 → 「風位（名稱）」說明。 */
-  label: (seat: Seat) => string;
+  variant: 'hk' | 'tw';
+  /** 座位 → 目前風位及玩家名稱。 */
+  player: (seat: Seat) => { wind: string; name: string };
   onClose: () => void;
 }) {
   const [values, setValues] = useState(() => rollDice());
   const sheet = useSheet(onClose);
   const total = values.reduce((a, b) => a + b, 0);
+  const seat = seatFromDice(total, dealer);
+  const { wind, name } = player(seat);
   return (
     <dialog ref={sheet.ref} className="sheet" aria-label={d.roll} onClose={sheet.onClose}>
-      <div className="sheet-body">
+      <div className="sheet-body dice-sheet">
         <SheetHead title={d.roll} onClose={sheet.close} />
         <DiceFaces values={values} />
-        <p aria-live="polite">{label(seatFromDice(total, dealer))}</p>
-        <button type="button" className="btn" onClick={() => setValues(rollDice())}>
+        <p className="dice-opens" aria-live="polite">
+          <strong>{d.opens(name)}</strong>
+          <span className="muted">{d.seat(wind, seat === dealer)}</span>
+        </p>
+        <div className="card dice-how">
+          <strong>{d.howTitle}</strong>
+          <ol>
+            <li>{d.howBreak(name, total)}</li>
+            {d.how[variant].map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+        <button type="button" className="btn primary" onClick={() => setValues(rollDice())}>
           {d.again}
         </button>
       </div>
