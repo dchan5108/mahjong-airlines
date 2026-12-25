@@ -1079,6 +1079,22 @@ select {
   box-shadow: 0 2px 0 var(--tile-back);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .die {
+    animation: die-tumble 0.6s ease-out;
+  }
+}
+
+@keyframes die-tumble {
+  from {
+    transform: translateY(-0.75rem) rotate(-360deg);
+  }
+
+  70% {
+    transform: translateY(0.15rem) rotate(10deg);
+  }
+}
+
 .pip {
   width: 0.4rem;
   height: 0.4rem;

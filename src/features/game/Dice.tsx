@@ -22,9 +22,17 @@ const CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 /** 三粒骰＋總數（開局及牌桌共用）。 */
 export function DiceFaces({ values }: { values: readonly number[] }) {
   const total = values.reduce((a, b) => a + b, 0);
+  // 每次擲骰換 key，令 CSS 翻滾動畫重播（點數相同都會）。
+  const [rolled, setRolled] = useState({ values, count: 0 });
+  if (rolled.values !== values) setRolled({ values, count: rolled.count + 1 });
   return (
     <div className="dice-result">
-      <div className="dice-row" role="img" aria-label={d.dice(values.join('、'))}>
+      <div
+        key={rolled.count}
+        className="dice-row"
+        role="img"
+        aria-label={d.dice(values.join('、'))}
+      >
         {values
           // 骰嘅位置固定（第 1、2、3 粒），以位置做 id。
           .map((value, position) => ({ position, value }))
