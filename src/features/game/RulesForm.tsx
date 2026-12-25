@@ -18,6 +18,7 @@ import {
   type RulesDraft,
   type RulesPreset,
   type StakeChoice,
+  setCapFan,
   switchVariant,
 } from './rulesDraft';
 import { rulesSummary } from './summary';
@@ -146,7 +147,7 @@ export function RulesForm({
               value={draft.capFan}
               min={draft.minFan}
               max={HK_MAX_FAN}
-              onChange={set('capFan')}
+              onChange={(capFan) => onChange(setCapFan(draft, capFan))}
             />
           </div>
           {gameOptions && (

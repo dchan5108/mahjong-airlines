@@ -828,9 +828,9 @@ select {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--nav-height) + 1px + var(--space-3));
 }
 
-/* 牌桌要定高先可以按比例分配；極矮螢幕最少 570px（牌桌 340px），超出就捲動 */
+/* 牌桌要定高先可以按比例分配；極矮螢幕最少 660px（牌桌 420px），超出就捲動 */
 .app:has(.game-table-page) {
-  height: max(100dvh, 570px);
+  height: max(100dvh, 660px);
 }
 
 .home-page,
@@ -963,9 +963,9 @@ select {
     ". top ."
     "left center right"
     ". bottom .";
-  /* 三行平分可用高度；最少 340px，更矮先捲動 */
+  /* 三行平分可用高度；最少 420px（牌卡內容唔會重疊），更矮先捲動 */
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  min-height: 340px;
+  min-height: 420px;
   gap: var(--space-2);
   align-items: stretch;
 }
@@ -1257,13 +1257,6 @@ select {
 
 .seat-delta {
   min-height: 1lh;
-}
-
-/* 矮螢幕：冇上局輸贏就收起空行，避免壓住風位標記 */
-@media (max-height: 700px) {
-  .seat-delta:empty {
-    display: none;
-  }
 }
 
 .seat-action {

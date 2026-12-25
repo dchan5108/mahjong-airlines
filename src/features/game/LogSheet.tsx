@@ -16,7 +16,7 @@ import { formatMinor } from '../../domain/mahjong/money';
 import { SEATS, type Seat } from '../../domain/mahjong/types';
 import { Segmented } from './controls';
 import { SheetHead } from './Sheet';
-import { rulesSummary, windName } from './summary';
+import { rulesChanges, rulesSummary, windName } from './summary';
 import { useSheet } from './useSheet';
 
 const g = t.game;
@@ -31,7 +31,8 @@ function roundText(round: Round, game: Game, before: GameState): string {
   const unit = g.unit;
   if (round.kind === 'draw') return tb.logDraw;
   if (round.kind === 'swap') return tb.logSwap(name(round.a), name(round.b));
-  if (round.kind === 'rules') return tb.logRules(rulesSummary(round.rules));
+  if (round.kind === 'rules')
+    return tb.logRules(rulesChanges(activeRules(game.rules, before), round.rules));
   if (round.kind === 'falseWin')
     return g.falseWin.log(name(round.seat), g.falseWin.name[game.rules.variant]);
   if (round.kind === 'multiWin')

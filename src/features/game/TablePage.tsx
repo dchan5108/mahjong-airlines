@@ -105,6 +105,14 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
   // 上一局收付 = 目前累計 − 該局之前累計（之後的換位不影響分數）。
   const lastIndex = game.rounds.findLastIndex(isPlayedRound);
   const beforeLast = steps[lastIndex]?.scores ?? state.scores;
+  // 撤銷嘅係最後一項紀錄（可能唔係一局），字眼要講清楚。
+  const lastKind = game.rounds.at(-1)?.kind;
+  const [undoLabel, undoConfirm] =
+    lastKind === 'rules'
+      ? [tb.undoRules, tb.undoRulesConfirm]
+      : lastKind === 'swap'
+        ? [tb.undoSwap, tb.undoSwapConfirm]
+        : [tb.undo, tb.undoConfirm];
   const card = (seat: Seat) => {
     const player = state.playerAt[seat];
     return (
@@ -146,11 +154,11 @@ export function Table({ game, onNewGame }: { game: Game; onNewGame: (keep: KeepC
             type="button"
             disabled={!game.rounds.length}
             onClick={fromMenu(() => {
-              if (confirm(tb.undoConfirm)) void repo.undoLastRound(game.id);
+              if (confirm(undoConfirm)) void repo.undoLastRound(game.id);
             })}
           >
             <UndoIcon />
-            {tb.undo}
+            {undoLabel}
           </button>
           <button type="button" onClick={fromMenu(() => setSwapping(true))}>
             <SwapIcon />

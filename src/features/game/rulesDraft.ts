@@ -109,6 +109,11 @@ export function switchVariant(draft: RulesDraft, variant: Variant): RulesDraft {
   return { ...draft, variant, currency: variant === 'tw' ? 'TWD' : 'HKD' };
 }
 
+/** 改爆棚番數；自訂注碼嘅番數唔可以超過爆棚，要喺畫面上見到。 */
+export function setCapFan(draft: RulesDraft, capFan: number): RulesDraft {
+  return { ...draft, capFan, customFan: Math.min(draft.customFan, capFan) };
+}
+
 /** 香港注碼單位 u；自訂金額除不盡或注碼不支援此貨幣時為 null。 */
 export function draftUnitMinor(d: RulesDraft): number | null {
   if (d.stake === 'custom') {

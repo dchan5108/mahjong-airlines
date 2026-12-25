@@ -217,3 +217,33 @@ describe('backup games (v2)', () => {
     expect(roundTrip({ ...base(), games: undefined }).ok).toBe(false);
   });
 });
+
+describe('v2 backup', () => {
+  it('still restores games saved before rules could change mid-game', () => {
+    const game = {
+      id: 'g',
+      status: 'finished',
+      rules: {
+        variant: 'tw',
+        currency: 'TWD',
+        tw: { baseMinor: 100, perTaiMinor: 20, capTai: 0 },
+      },
+      players: ['甲', '乙', '丙', '丁'],
+      initialDealer: 0,
+      rounds: [{ kind: 'draw', deltas: [0, 0, 0, 0] }],
+      createdAt: 1,
+      updatedAt: 1,
+      finishedAt: 2,
+    };
+    const result = parseBackup({
+      app: 'mahjong-airlines',
+      formatVersion: 2,
+      exportedAt: '2026-12-12T00:00:00.000Z',
+      records: [],
+      destinations: [],
+      games: [game],
+      settings: {},
+    });
+    expect(result.ok && result.data.games).toEqual([game]);
+  });
+});
